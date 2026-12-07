@@ -11,8 +11,7 @@ import { WispTrails } from './WispTrails';
 /**
  * Intro al estilo del arranque de PS2, sincronizada con ps2_startup.mp3 (su duración manda):
  *   1) vista de pájaro del campo de torres completo (en horizontal), acercándose muy de a poco;
- *   2) avance cada vez más rápido hacia el barrio con MÁS torres (la zona de más commits), así el zoom
- *      siempre termina entre torres altas y no en el cruce vacío del centro;
+ *   2) avance cada vez más rápido hacia el CENTRO de la "ciudad", entrando por la avenida central;
  *      mientras tanto unas pocas luces de colores recorren las torres;
  *   3) cuando está muy cerca, fundido a negro (lo resuelve el DOM) y, ~1 s después, aparece el logo.
  *
@@ -25,8 +24,6 @@ const MAX_H = 10;
 const DASH_START = 8; // segundo del audio en que la cámara arranca el dash hacia el centro
 const RISE_SECONDS = 1.9; // las torres brotan del suelo todas a la vez
 const CENTER = new THREE.Vector3(0, 1.5, 0); // centro de la ciudad: el cruce de las dos avenidas vacías
-const HOT_RADIUS = 3.2; // radio del "barrio" que se usa para buscar la zona más densa
-const MAX_SHIFT = { x: 12, z: 6 }; // hasta dónde puede correrse el destino (así nunca sale del campo)
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (a: number, b: number, x: number) => {
@@ -34,39 +31,17 @@ const smooth = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** 52 semanas → 4 bloques de 13 semanas (un trimestre c/u) en 2x2, con un pasillo en cruz entre ellos. */
+/**
+ * 52 semanas → 4 bloques de 13 semanas (un trimestre c/u) en 2x2, con un pasillo en cruz entre ellos.
+ * En cada bloque las semanas más recientes quedan del lado del pasillo central (los bloques de la derecha
+ * van espejados), así la actividad reciente, que suele ser la más alta, rodea el punto al que llega la cámara.
+ */
 function towerPosition(week: number, weekday: number) {
   const q = Math.floor(week / 13);
-  const col = (q % 2) * 14 + (week % 13);
+  const w = week % 13;
+  const col = q % 2 === 0 ? w : 14 + (12 - w);
   const row = Math.floor(q / 2) * 8 + weekday;
   return { x: (col - 13) * SP, z: (row - 7) * SP };
-}
-
-/**
- * Punto de destino del zoom: la torre cuyo barrio (radio HOT_RADIUS) suma más commits, y después el
- * centro de masa de ese barrio. Ante empates gana lo más reciente (está más abajo a la derecha).
- */
-export function hotSpot(towers: { x: number; z: number; level: number }[]): THREE.Vector3 {
-  let best = -1, bi = -1;
-  const r2 = HOT_RADIUS * HOT_RADIUS;
-  towers.forEach((a, i) => {
-    if (a.level <= 0) return;
-    let score = 0;
-    for (const b of towers) {
-      const d2 = (a.x - b.x) ** 2 + (a.z - b.z) ** 2;
-      if (d2 <= r2) score += b.level * (1 - d2 / r2 * 0.5);
-    }
-    if (score >= best) { best = score; bi = i; }
-  });
-  if (bi < 0) return CENTER.clone();
-  let sx = 0, sz = 0, sw = 0;
-  for (const b of towers) {
-    const d2 = (towers[bi].x - b.x) ** 2 + (towers[bi].z - b.z) ** 2;
-    if (d2 > r2) continue;
-    sx += b.x * b.level; sz += b.z * b.level; sw += b.level;
-  }
-  const clampv = (v: number, m: number) => Math.max(-m, Math.min(m, v));
-  return new THREE.Vector3(clampv(sx / sw, MAX_SHIFT.x), CENTER.y, clampv(sz / sw, MAX_SHIFT.z));
 }
 
 /** Tiempos de la intro (s). Iguales con y sin easter egg; el egg sólo alarga la pantalla negra final. */
@@ -82,7 +57,7 @@ export function makeTimeline(D: number, egg: boolean): Timeline {
  * Trayectoria de cámara: siempre mirando al centro de la ciudad, desde el lado +z (así las semanas
  * corren de izquierda a derecha y el campo queda en horizontal). Se acerca por una recta que baja.
  */
-export function cameraPath(t: number, tl: Timeline, focus: THREE.Vector3, out: { pos: THREE.Vector3; target: THREE.Vector3; fov: number; a: number }) {
+export function cameraPath(t: number, tl: Timeline, out: { pos: THREE.Vector3; fov: number; a: number }) {
   const u2 = clamp01((t - tl.dashStart) / tl.dashLen);
   const a = 0.12 * u2 + 0.88 * Math.pow(u2, 2.2); // el dash arranca a la velocidad de la aproximación y se dispara hacia el final
   let dist: number, elev: number;
@@ -95,10 +70,7 @@ export function cameraPath(t: number, tl: Timeline, focus: THREE.Vector3, out: {
     elev = 64 - 36 * a; // y baja hasta quedar entre las torres
   }
   const el = THREE.MathUtils.degToRad(elev);
-  // El objetivo se desliza del centro del campo al barrio más denso mientras dura el dash
-  out.target.copy(CENTER).lerp(focus, smooth(0, 0.7, u2));
-  const c = out.target;
-  out.pos.set(c.x + 0.8 * Math.pow(1 - a, 2) * Math.sin(t * 0.5), c.y + dist * Math.sin(el), c.z + dist * Math.cos(el));
+  out.pos.set(0.8 * Math.pow(1 - a, 2) * Math.sin(t * 0.5), CENTER.y + dist * Math.sin(el), CENTER.z + dist * Math.cos(el));
   out.fov = 48 + 30 * Math.pow(a, 1.5);
   out.a = a;
 }
@@ -186,7 +158,7 @@ export function IntroScene({ data, onPhase }: Props) {
   const [done, setDone] = useState(false);
   const st = useRef({ t0: -1, D: FALLBACK_DURATION, black: false, logo: false, laidOut: false });
   const dummy = useMemo(() => new THREE.Object3D(), []);
-  const path = useMemo(() => ({ pos: new THREE.Vector3(), target: new THREE.Vector3(), fov: 48, a: 0 }), []);
+  const path = useMemo(() => ({ pos: new THREE.Vector3(), fov: 48, a: 0 }), []);
   const count = data.days.length;
 
   const towers = useMemo(
@@ -197,8 +169,6 @@ export function IntroScene({ data, onPhase }: Props) {
       }),
     [data],
   );
-
-  const focus = useMemo(() => hotSpot(towers), [towers]);
 
   const bodyGeo = useMemo(() => {
     const g = new THREE.BoxGeometry(0.8, 1, 0.8);
@@ -269,10 +239,10 @@ export function IntroScene({ data, onPhase }: Props) {
     const end = tl.end;
 
     /* ---- Cámara ---- */
-    cameraPath(t, tl, focus, path);
+    cameraPath(t, tl, path);
     const cam = state.camera as THREE.PerspectiveCamera;
     cam.position.copy(path.pos);
-    cam.lookAt(path.target);
+    cam.lookAt(CENTER);
     cam.rotateZ(path.a * 0.12 * Math.sin(t * 1.9)); // ligero vaivén al lanzarse
     cam.fov = path.fov;
     cam.updateProjectionMatrix();
