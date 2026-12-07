@@ -372,7 +372,130 @@ function chip8(k: Kit): IconRig {
   });
 }
 
-const BUILDERS: Record<IconId, (k: Kit) => IconRig> = { krypto, tnp, noisepad, waka, assetly, bda, elifest, life, maze, chip8 };
+/** Rectángulo redondeado centrado en el origen como THREE.Shape. */
+function roundedRectShape(w: number, h: number, r: number): THREE.Shape {
+  const s = new THREE.Shape(), x = w / 2, y = h / 2;
+  s.moveTo(-x + r, -y);
+  s.lineTo(x - r, -y);
+  s.absarc(x - r, -y + r, r, -Math.PI / 2, 0, false);
+  s.lineTo(x, y - r);
+  s.absarc(x - r, y - r, r, 0, Math.PI / 2, false);
+  s.lineTo(-x + r, y);
+  s.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI, false);
+  s.lineTo(-x, -y + r);
+  s.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5, false);
+  return s;
+}
+
+/** Extruye una forma centrada en z = 0. */
+function slab(shape: THREE.Shape, depth: number, bevel = 0.02, curveSegments = 6): THREE.BufferGeometry {
+  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 1, curveSegments });
+  g.translate(0, 0, -depth / 2);
+  return g;
+}
+
+/* ------------------------------ cbit: baldosa con la "C" y el cursor parpadeando (app-icon.svg) ------------------------------ */
+function cbit(k: Kit): IconRig {
+  const tile = k.group();
+  const S = 1.6 / 124; // unidades del SVG (viewBox 128, baldosa de 124) -> mundo
+  const px = (x: number) => (x - 64) * S, py = (y: number) => -(y - 64) * S;
+  k.mesh(slab(roundedRectShape(1.6, 1.6, 27 * S), 0.2), '#56685f', { parent: tile, jitter: 0.04 });
+  k.mesh(slab(roundedRectShape(1.5, 1.5, 24 * S), 0.24), '#1d2522', { parent: tile, jitter: 0.04 });
+  const front = 0.14;
+  // La "C": arco de 270° (radio 30, trazo 13) abierto hacia la derecha, con puntas redondeadas
+  const r = 30 * S, tube = 6.5 * S, cx = px(56.8 - 2), cy = py(64);
+  k.mesh(new THREE.TorusGeometry(r, tube, 6, 20, Math.PI * 1.5), '#e4e8e1', { parent: tile, pos: [cx, cy, front + tube * 0.5], rot: [0, 0, Math.PI / 4], jitter: 0.05 });
+  [Math.PI / 4, -Math.PI / 4].forEach((a) =>
+    k.mesh(new THREE.SphereGeometry(tube, 8, 6), '#e4e8e1', { parent: tile, pos: [cx + Math.cos(a) * r, cy + Math.sin(a) * r, front + tube * 0.5], jitter: 0.05 }),
+  );
+  // Cursor amarillo
+  const cursor = k.mesh(box(15 * S, 15 * S, 0.12), '#e8d27c', { parent: tile, pos: [px(99.5 - 2), py(77.5), front + 0.04], jitter: 0.04 });
+  return k.rig((t, kk) => {
+    tile.rotation.x = Math.sin(t * 0.9) * 0.08;
+    tile.position.y = Math.sin(t * 1.6) * 0.03 * (1 + kk);
+    // Parpadeo de cursor de terminal: más rápido cuando está seleccionado
+    const on = Math.sin(t * (3 + 3 * kk)) > -0.2;
+    cursor.scale.set(1, 1, on ? 1 : 0.15);
+    cursor.position.z = front + (on ? 0.04 : -0.01);
+  });
+}
+
+/* ------------------------------ Tintarella: gota de tinta con la luna adentro (app.svg) ------------------------------ */
+function tintarella(k: Kit): IconRig {
+  const S = 0.023; // unidades del SVG (viewBox 100) -> mundo
+  const p = (x: number, y: number) => new THREE.Vector2((x - 50) * S, -(y - 51) * S);
+  const v = (x: number, y: number): [number, number] => [(x - 50) * S, -(y - 51) * S];
+  const holder = k.group();
+  // Gota: M50 14 C50 14 24 46 24 62 A26 26 0 0 0 76 62 C76 46 50 14 50 14 Z
+  const drop = new THREE.Shape();
+  drop.moveTo(...v(50, 14));
+  drop.bezierCurveTo(...v(50, 14), ...v(24, 46), ...v(24, 62));
+  drop.absarc(...v(50, 62), 26 * S, Math.PI, Math.PI * 2, false);
+  drop.bezierCurveTo(...v(76, 46), ...v(50, 14), ...v(50, 14));
+  k.mesh(slab(drop, 0.26, 0.05, 10), '#3b2d63', { parent: holder, jitter: 0.06 });
+  // Luna: M58 46 A16 16 0 1 0 64 72 A13 13 0 1 1 58 46 Z (centros de los arcos resueltos a mano)
+  const P1 = p(58, 46), P2 = p(64, 72), c1 = p(52.4, 61), c2 = p(61, 59);
+  const ang = (q: THREE.Vector2, c: THREE.Vector2) => Math.atan2(q.y - c.y, q.x - c.x);
+  const moon = new THREE.Shape();
+  moon.moveTo(P1.x, P1.y);
+  moon.absarc(c1.x, c1.y, 16 * S, ang(P1, c1), ang(P2, c1), false);
+  moon.absarc(c2.x, c2.y, P1.distanceTo(P2) / 2, ang(P2, c2), ang(P1, c2), true);
+  k.mesh(slab(moon, 0.08, 0.015, 10), '#f4f0ff', { parent: holder, pos: [0, 0, 0.17], jitter: 0.03 });
+  // Gotitas de tinta y estrellitas orbitando
+  const orbit = k.group();
+  const bits = [
+    k.mesh(new THREE.IcosahedronGeometry(0.11, 0), '#6a4fd0', { parent: orbit, pos: [1.1, 0.35, 0] }),
+    k.mesh(new THREE.OctahedronGeometry(0.1), '#fff3a0', { parent: orbit, pos: [0, -0.4, 1.1] }),
+    k.mesh(new THREE.IcosahedronGeometry(0.08, 0), '#9a7bff', { parent: orbit, pos: [-1.1, 0.15, 0] }),
+    k.mesh(new THREE.OctahedronGeometry(0.08), '#f4f0ff', { parent: orbit, pos: [0, 0.55, -1.1] }),
+  ];
+  return k.rig((t, kk) => {
+    holder.rotation.z = Math.sin(t * 1.2) * (0.05 + 0.08 * kk);
+    holder.position.y = Math.sin(t * 1.5) * 0.04;
+    orbit.rotation.y = t * (0.4 + 2.2 * kk);
+    bits.forEach((b, i) => { b.rotation.x = t * (1 + i * 0.4); b.rotation.z = t * 0.8; });
+  });
+}
+
+/* ------------------------------ Magos y Mortífagos: sombrero de mago + dos hechizos chocando ------------------------------ */
+function magos(k: Kit): IconRig {
+  const hat = k.group([0, -0.15, 0]);
+  hat.rotation.z = -0.12;
+  k.mesh(cyl(0.88, 0.92, 0.08, 14), '#2c2170', { parent: hat, pos: [0, -0.5, 0] }); // ala
+  k.mesh(cyl(0.52, 0.56, 0.14, 12), '#d8b04a', { parent: hat, pos: [0, -0.38, 0], jitter: 0.05 }); // cinta
+  // copa del sombrero: un tronco de cono y, encima, la punta doblada (una "bisagra" esférica tapa el pliegue)
+  k.mesh(cyl(0.22, 0.54, 0.8, 10), '#3b2d8f', { parent: hat, pos: [0, 0.05, 0] });
+  const tip = k.group([0, 0.45, 0], hat);
+  tip.rotation.z = 0.5;
+  k.mesh(new THREE.SphereGeometry(0.22, 10, 6), '#3b2d8f', { parent: tip });
+  k.mesh(new THREE.ConeGeometry(0.22, 0.62, 10), '#3b2d8f', { parent: tip, pos: [0, 0.31, 0] });
+  // estrellita dorada en la copa
+  k.mesh(new THREE.OctahedronGeometry(0.09), '#ffe14a', { parent: hat, pos: [0.18, 0.05, 0.42] });
+  // dos hechizos (verde y rojo) que giran enfrentados y chocan en el frente
+  const spells = k.group();
+  const green = k.mesh(new THREE.IcosahedronGeometry(0.16, 0), '#4be28f', { parent: spells, pos: [1.05, 0.25, 0] });
+  const red = k.mesh(new THREE.IcosahedronGeometry(0.16, 0), '#ff4d5e', { parent: spells, pos: [-1.05, 0.25, 0] });
+  const sparks = [0, 1, 2].map((i) => k.mesh(new THREE.TetrahedronGeometry(0.07), i === 1 ? '#ffffff' : '#ffe14a', { parent: spells, pos: [0, 0.25, 0] }));
+  return k.rig((t, kk) => {
+    hat.rotation.z = -0.12 + Math.sin(t * 1.4) * (0.05 + 0.08 * kk);
+    tip.rotation.z = 0.5 + Math.sin(t * 2.1) * 0.12;
+    spells.rotation.y = t * (0.5 + 2.2 * kk);
+    // los hechizos se acercan y se alejan; cuando están cerca saltan chispas
+    const r = 0.75 + 0.3 * Math.abs(Math.sin(t * (1.2 + 1.6 * kk)));
+    green.position.set(Math.cos(t * 0.4) * r, 0.25, Math.sin(t * 0.4) * r);
+    red.position.set(-green.position.x, 0.25, -green.position.z);
+    green.rotation.x = red.rotation.y = t * 3;
+    const near = 1 - (r - 0.75) / 0.3;
+    sparks.forEach((s, i) => {
+      const a = t * 4 + i * 2.1;
+      s.position.set(Math.cos(a) * 0.35 * near, 0.25 + Math.sin(a * 1.3) * 0.25 * near, Math.sin(a) * 0.35 * near);
+      s.scale.setScalar(0.2 + 0.8 * near * kk + 0.3 * near);
+      s.rotation.set(t * 5, t * 3, 0);
+    });
+  });
+}
+
+const BUILDERS: Record<IconId, (k: Kit) => IconRig> = { krypto, tnp, noisepad, waka, assetly, bda, elifest, life, maze, chip8, cbit, tintarella, magos };
 
 export function buildIcon(id: IconId, mat: THREE.Material, matDouble: THREE.Material): IconRig {
   return BUILDERS[id](new Kit(mat, matDouble));

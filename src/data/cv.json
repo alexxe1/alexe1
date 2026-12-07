@@ -19,35 +19,50 @@
   },
   "projects": [
    {
-    "name": "Waka Waka Reloaded",
-    "meta": "TypeScript, JavaScript, CSS · Web",
-    "text": "Ingeniería inversa y migración. Proyecto en desarrollo para la restauración de un juego Flash legado (2010), reestructurando el cliente web para interactuar con un backend y API propios."
+    "name": "cbit",
+    "meta": "Rust, Tauri, Svelte, TypeScript · Windows, Linux, macOS",
+    "text": "IDE de escritorio open-source para aprender C y C++: compila sin configuración con gcc/g++, muestra los errores junto a la línea y ofrece autocompletado con clangd."
    },
    {
-    "name": "Noisepad",
-    "meta": "C#, Avalonia · Windows",
-    "text": "Aplicación open-source de soundboard con pipeline de procesamiento de audio en tiempo real: manipulación de pitch, grabación de voz y latencia mínima. Orientada a streamers, músicos y trabajadores remotos."
+    "name": "Tintarella",
+    "meta": "C++20, Qt 6, CMake · Linux, Windows, macOS",
+    "text": "Cuaderno raster para tabletas gráficas: lienzo infinito, capas, pincel con presión y suavizado, selección, transformaciones y exportación a PNG y PDF."
    },
    {
     "name": "CHIP-8",
     "meta": "C11, SDL2",
-    "text": "Intérprete/emulador de CHIP-8 en C puro: set original completo de 35 opcodes, 4 KB de memoria, pila y timers, pantalla monocromática de 64×32 y zumbador de onda cuadrada, con gráficos, entrada y audio sobre SDL2."
+    "text": "Intérprete/emulador de CHIP-8 en C puro: set original completo de 35 opcodes, 4 KB de memoria, pila y timers, pantalla de 64×32 y zumbador de onda cuadrada, con gráficos, entrada y audio sobre SDL2."
    },
    {
-    "name": "Home Server",
-    "meta": "Ubuntu Server, Linux, Docker, Bash",
-    "text": "Administración de servidor Linux auto hospedado con despliegue de servicios mediante Docker, gestión de redes, usuarios, accesos remotos y políticas de copias de seguridad."
+    "name": "Waka Waka Reloaded",
+    "meta": "TypeScript, JavaScript, Cloudflare Workers · Web",
+    "text": "Ingeniería inversa y migración de un juego Flash de 2010: cliente web reestructurado para funcionar con un backend y API propios sobre Cloudflare Workers + D1. Publicado."
    },
    {
     "name": "Krypto",
     "meta": "C#, Unity · Windows, Mac, Linux, Android",
-    "text": "Juego de lógica basado en combinatoria de cartas y operaciones matemáticas. Disponible en cuatro plataformas, con optimización de rendimiento y controles táctiles para Android."
+    "text": "Juego de lógica basado en combinatoria de cartas y operaciones matemáticas, publicado en cuatro plataformas, con controles táctiles para Android."
+   },
+   {
+    "name": "Noisepad",
+    "meta": "C#, Avalonia · Windows",
+    "text": "Soundboard open-source con audio en tiempo real y baja latencia: pitch, grabación de voz y reversa."
+   },
+   {
+    "name": "Magos y Mortífagos",
+    "meta": "Java, JUnit · TP de Paradigmas de Programación",
+    "text": "Simulación de batallas por rondas hecha en equipo, con Factory, Strategy y Template Method y tests unitarios en JUnit."
+   },
+   {
+    "name": "Home Server",
+    "meta": "Ubuntu Server, Linux, Docker, Bash",
+    "text": "Servidor Linux auto hospedado: servicios con Docker, redes, usuarios, accesos remotos y copias de seguridad."
    }
   ],
   "tech": {
-   "languages": "C# · C · Java · SQL · JavaScript · TypeScript · Python",
-   "frameworks": "Unity · MonoGame · SDL2 · Avalonia",
-   "tools": "Git · JUnit · Docker · Linux (Ubuntu Server) · SSH"
+   "languages": "C · C++ · C# · Rust · Java · TypeScript · JavaScript · SQL · Python",
+   "frameworks": "Unity · Qt · Tauri · Svelte · React · Three.js · SDL2 · Avalonia · MonoGame",
+   "tools": "Git · Linux (Ubuntu Server) · Docker · SSH · CMake · Make · JUnit · Cloudflare Workers · Supabase"
   },
   "languages": [
    {
@@ -83,35 +98,50 @@
   },
   "projects": [
    {
-    "name": "Waka Waka Reloaded",
-    "meta": "TypeScript, JavaScript, CSS · Web",
-    "text": "Reverse engineering and migration. In-development project to restore a legacy Flash game (2010), restructuring the web client to work with a custom backend and API."
+    "name": "cbit",
+    "meta": "Rust, Tauri, Svelte, TypeScript · Windows, Linux, macOS",
+    "text": "Open-source desktop IDE for learning C and C++: builds with gcc/g++ with no setup, shows errors next to the line and offers clangd completion."
    },
    {
-    "name": "Noisepad",
-    "meta": "C#, Avalonia · Windows",
-    "text": "Open-source soundboard application with a real-time audio processing pipeline: pitch shifting, voice recording and minimal latency. Aimed at streamers, musicians and remote workers."
+    "name": "Tintarella",
+    "meta": "C++20, Qt 6, CMake · Linux, Windows, macOS",
+    "text": "Raster notebook for graphics tablets: infinite canvas, layers, pressure-sensitive brush with smoothing, selection, transforms and PNG and PDF export."
    },
    {
     "name": "CHIP-8",
     "meta": "C11, SDL2",
-    "text": "CHIP-8 interpreter/emulator in pure C: complete original 35-opcode instruction set, 4 KB of memory, stack and timers, 64×32 monochrome display and a square-wave buzzer, with graphics, input and audio on SDL2."
+    "text": "CHIP-8 interpreter/emulator in pure C: complete original 35-opcode instruction set, 4 KB of memory, stack and timers, 64×32 display and a square-wave buzzer, with graphics, input and audio on SDL2."
    },
    {
-    "name": "Home Server",
-    "meta": "Ubuntu Server, Linux, Docker, Bash",
-    "text": "Administration of a self-hosted Linux server, deploying services with Docker and managing networking, users, remote access and backup policies."
+    "name": "Waka Waka Reloaded",
+    "meta": "TypeScript, JavaScript, Cloudflare Workers · Web",
+    "text": "Reverse engineering and migration of a 2010 Flash game: web client restructured to run on a custom backend and API on Cloudflare Workers + D1. Published."
    },
    {
     "name": "Krypto",
     "meta": "C#, Unity · Windows, Mac, Linux, Android",
-    "text": "Logic game based on card combinatorics and math operations. Available on four platforms, with performance optimization and touch controls for Android."
+    "text": "Logic game based on card combinatorics and math operations, published on four platforms, with touch controls for Android."
+   },
+   {
+    "name": "Noisepad",
+    "meta": "C#, Avalonia · Windows",
+    "text": "Open-source soundboard with low-latency real-time audio: pitch shifting, voice recording and reverse."
+   },
+   {
+    "name": "Magos y Mortífagos",
+    "meta": "Java, JUnit · Programming Paradigms coursework",
+    "text": "Team-built round-based battle simulation using Factory, Strategy and Template Method, with JUnit unit tests."
+   },
+   {
+    "name": "Home Server",
+    "meta": "Ubuntu Server, Linux, Docker, Bash",
+    "text": "Self-hosted Linux server: Docker services, networking, users, remote access and backups."
    }
   ],
   "tech": {
-   "languages": "C# · C · Java · SQL · JavaScript · TypeScript · Python",
-   "frameworks": "Unity · MonoGame · SDL2 · Avalonia",
-   "tools": "Git · JUnit · Docker · Linux (Ubuntu Server) · SSH"
+   "languages": "C · C++ · C# · Rust · Java · TypeScript · JavaScript · SQL · Python",
+   "frameworks": "Unity · Qt · Tauri · Svelte · React · Three.js · SDL2 · Avalonia · MonoGame",
+   "tools": "Git · Linux (Ubuntu Server) · Docker · SSH · CMake · Make · JUnit · Cloudflare Workers · Supabase"
   },
   "languages": [
    {

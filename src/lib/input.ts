@@ -4,7 +4,8 @@
  */
 import { useEffect, useRef } from 'react';
 
-export type Action = 'up' | 'down' | 'left' | 'right' | 'confirm' | 'back';
+/** prev/next = L1/R1 (cambiar de pestaña) · filter = △ (filtrar por stack). */
+export type Action = 'up' | 'down' | 'left' | 'right' | 'confirm' | 'back' | 'prev' | 'next' | 'filter';
 export type InputHandler = (a: Action) => void;
 
 const stack: InputHandler[] = [];
@@ -28,6 +29,9 @@ const KEYS: Record<string, Action> = {
   ArrowRight: 'right', KeyD: 'right',
   Enter: 'confirm', NumpadEnter: 'confirm', Space: 'confirm',
   Escape: 'back', Backspace: 'back',
+  KeyQ: 'prev', PageUp: 'prev',
+  KeyE: 'next', PageDown: 'next',
+  KeyF: 'filter',
 };
 
 function onKey(e: KeyboardEvent) {
@@ -63,6 +67,9 @@ function poll(now: number) {
   press('down', b(13), 'down');
   press('left', b(14), 'left');
   press('right', b(15), 'right');
+  press('l1', b(4), 'prev');
+  press('r1', b(5), 'next');
+  press('triangle', b(3), 'filter');
   stickCooldown -= dt;
   const [x = 0, y = 0] = gp.axes;
   if (stickCooldown <= 0 && (Math.abs(x) > 0.6 || Math.abs(y) > 0.6)) {

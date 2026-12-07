@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { projects } from '../data/projects';
+import { MAX_PER_TAB, projectsFor } from '../data/projects';
 import { useStore } from '../store';
 import { sfx } from '../lib/audio';
 import { buildIcon } from './icons';
@@ -10,11 +10,11 @@ import { useRoomEnv } from './useRoomEnv';
 
 export const GRID_COLS = 5;
 const COL_GAP = 2.3;
-const GRID_CENTER_Y = 0.75;
+const GRID_CENTER_Y = 0.45;
 const ICON_Z = 1.9; // distancia del ícono respecto de su baldosa (mayor que el radio de giro del ícono más ancho)
 
-export function slotCount(n = projects.length) {
-  return Math.max(2 * GRID_COLS, Math.ceil(n / GRID_COLS) * GRID_COLS);
+export function slotCount(n: number) {
+  return Math.max(MAX_PER_TAB, Math.ceil(n / GRID_COLS) * GRID_COLS);
 }
 
 function slotLayout(i: number, total: number) {
@@ -46,12 +46,15 @@ void main(){
 /** Navegador de Memory Card: grilla de ranuras con un ícono 3D flotante por proyecto. */
 export function MemoryCardScene() {
   useRoomEnv(0.5);
-  const total = slotCount();
-  const n = projects.length;
+  const tab = useStore((s) => s.projTab);
+  const stack = useStore((s) => s.projStack);
+  const list = useMemo(() => projectsFor(tab, stack), [tab, stack]);
+  const n = list.length;
+  const total = slotCount(n);
 
   const iconMat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.5, metalness: 0.15 }), []);
   const iconMatDouble = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.5, metalness: 0.15, side: THREE.DoubleSide }), []);
-  const rigs = useMemo(() => projects.map((p) => buildIcon(p.icon, iconMat, iconMatDouble)), [iconMat, iconMatDouble]);
+  const rigs = useMemo(() => list.map((p) => buildIcon(p.icon, iconMat, iconMatDouble)), [list, iconMat, iconMatDouble]);
 
   const layout = useMemo(() => Array.from({ length: total }, (_, i) => slotLayout(i, total)), [total]);
   const tileGeo = useMemo(() => new RoundedBoxGeometry(layout[0].size, layout[0].size, 0.1, 3, 0.15), [layout]);
@@ -83,16 +86,17 @@ export function MemoryCardScene() {
     [],
   );
 
+  useEffect(() => () => rigs.forEach((r) => r.dispose()), [rigs]);
+  useEffect(() => () => tileMats.forEach((m) => m.dispose()), [tileMats]);
   useEffect(
     () => () => {
-      rigs.forEach((r) => r.dispose());
       iconMat.dispose();
       iconMatDouble.dispose();
       tileGeo.dispose();
-      tileMats.forEach((m) => m.dispose());
       cursorMat.dispose();
+      document.documentElement.style.removeProperty('--spot-x');
     },
-    [rigs, iconMat, iconMatDouble, tileGeo, tileMats, cursorMat],
+    [iconMat, iconMatDouble, tileGeo, cursorMat],
   );
 
   const slotRefs = useRef<(THREE.Group | null)[]>([]);
@@ -100,6 +104,13 @@ export function MemoryCardScene() {
   const cursor = useRef<THREE.Mesh>(null);
   const ks = useRef<number[]>(Array.from({ length: total }, () => 0));
   const mount = useRef(-1);
+  // Al cambiar de pestaña, los íconos nuevos vuelven a entrar con la animación de aparición
+  useEffect(() => {
+    mount.current = -1;
+    ks.current.fill(0);
+  }, [list]);
+  const tmp = useMemo(() => new THREE.Vector3(), []);
+  const lastSpot = useRef('');
 
   useFrame((state, dtRaw) => {
     const dt = Math.min(dtRaw, 0.05);
@@ -134,6 +145,27 @@ export function MemoryCardScene() {
         root.position.set(-L.x * sh, Math.sin(t * 1.3 + i * 0.9) * 0.06 + k * 0.14 - L.y * sh, zi);
         root.scale.setScalar((0.92 * (1 + 0.3 * k)) / (1 + sh));
         rig.update(t, k, dt);
+      }
+    }
+
+    // Posición en pantalla del ícono enfocado: la usa el oscurecido con "foco" del menú contextual
+    const fi = Math.min(focus, n - 1);
+    if (fi >= 0) {
+      const L = layout[fi];
+      const { width, height } = state.size;
+      const toPx = (x: number, y: number) => {
+        tmp.set(x, y, 0).project(state.camera);
+        return [((tmp.x + 1) / 2) * width, ((1 - tmp.y) / 2) * height];
+      };
+      const [sx, sy] = toPx(L.x, L.y + 0.1);
+      const [ex] = toPx(L.x + L.size * 0.9, L.y + 0.1);
+      const spot = `${sx.toFixed(0)}|${sy.toFixed(0)}|${(ex - sx).toFixed(0)}`;
+      if (spot !== lastSpot.current) {
+        lastSpot.current = spot;
+        const st = document.documentElement.style;
+        st.setProperty('--spot-x', `${sx.toFixed(0)}px`);
+        st.setProperty('--spot-y', `${sy.toFixed(0)}px`);
+        st.setProperty('--spot-r', `${(ex - sx).toFixed(0)}px`);
       }
     }
 

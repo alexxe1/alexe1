@@ -5,6 +5,7 @@ import { bootDurations, sfx, startAmbient } from '../lib/audio';
 import { useInput } from '../lib/input';
 import { RSOD_SECONDS } from '../config/easter';
 import { Glyph } from '../components/Glyphs';
+import { LOGO_URL } from '../lib/logo';
 
 export type BootPhase = 'fly' | 'black' | 'rsod' | 'logo';
 
@@ -79,7 +80,7 @@ export function BootScreen({ phase, onPhase }: { phase: BootPhase; onPhase: (p: 
       {phase === 'logo' && (
         <div className="absolute inset-0 z-[6] flex flex-col items-center justify-center" style={{ opacity: leaving ? 0 : 1, transition: 'opacity 0.65s ease-in' }}>
           <div className="flex flex-col items-center gap-[1.4rem]" style={{ animation: 'logoReveal 0.8s ease-out both' }}>
-            <img src={`${import.meta.env.BASE_URL}img/logo.png`} alt="alexe1" draggable={false} className="h-[15rem] w-[15rem] object-contain" style={{ filter: 'drop-shadow(0 0 1.6rem rgba(255,240,200,0.35))' }} />
+            <img src={LOGO_URL} alt="" aria-hidden draggable={false} decoding="sync" className="h-[15rem] w-[15rem] object-contain" style={{ filter: 'drop-shadow(0 0 1.6rem rgba(255,240,200,0.35))' }} />
             <div className="text-[6.6rem] font-semibold leading-none tracking-[0.06em] text-white" style={{ textShadow: '0 0 2rem rgba(255,245,220,0.45), 0.12rem 0.18rem 0.3rem rgba(0,0,0,0.6)' }}>
               alexe1
             </div>

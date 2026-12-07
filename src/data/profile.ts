@@ -21,10 +21,14 @@ export const contacts: ContactLink[] = [
   { id: 'play', label: 'Google Play', value: 'alexe1dev', url: 'https://play.google.com/store/apps/dev?id=6894155375945307231' },
 ];
 
+/**
+ * Stack de "Sobre mí": lo que usan los proyectos de la Memory Card y este portafolio (React + Three.js),
+ * más lo del CV que no tiene proyecto publicado acá (Java, Python, MonoGame, JUnit).
+ */
 export const stack = {
-  languages: ['C#', 'C', 'Java', 'SQL', 'JavaScript', 'TypeScript', 'Python'],
-  frameworks: ['Unity', 'MonoGame', 'SDL2', 'Avalonia'],
-  tools: ['Git', 'JUnit', 'Docker', 'Linux (Ubuntu Server)', 'SSH'],
+  languages: ['C', 'C++', 'C#', 'Rust', 'TypeScript', 'JavaScript', 'SQL', 'Java', 'Python'],
+  frameworks: ['Unity', 'Qt', 'Tauri', 'Svelte', 'React', 'Three.js', 'SDL2', 'Avalonia', 'MonoGame'],
+  tools: ['Git', 'Linux (Ubuntu Server)', 'Docker', 'SSH', 'CMake', 'Make', 'Vite', 'Cloudflare Workers', 'Supabase', 'SQL Server', 'JUnit'],
 };
 
 /** Atribución obligatoria de los modelos 3D con licencia Creative Commons (CC BY 4.0). */

@@ -1,8 +1,9 @@
 import { create } from 'zustand';
+import type { Tab } from './data/projects';
 
 export type Screen = 'power' | 'boot' | 'menu' | 'projects' | 'about' | 'cv' | 'contact';
 export type Lang = 'es' | 'en';
-export type ProjView = 'grid' | 'menu' | 'details';
+export type ProjView = 'grid' | 'menu' | 'details' | 'filter';
 
 const read = <T,>(key: string, fallback: T): T => {
   try {
@@ -29,6 +30,8 @@ interface State {
   focus: number; // proyecto enfocado en la Memory Card
   menuIndex: number;
   projView: ProjView;
+  projTab: Tab; // pestaña de la Memory Card (categoría o recientes)
+  projStack: string | null; // filtro por lenguaje/tecnología (tiene prioridad sobre la pestaña)
   curtain: boolean; // telón negro que se desvanece al pasar de la intro al menú
   egg: boolean; // en este arranque toca el easter egg (RSOD)
   go: (s: Screen) => void;
@@ -39,6 +42,8 @@ interface State {
   setFocus: (i: number) => void;
   setMenuIndex: (i: number) => void;
   setProjView: (v: ProjView) => void;
+  setProjTab: (t: Tab) => void;
+  setProjStack: (s: string | null) => void;
   setCurtain: (v: boolean) => void;
   setEgg: (v: boolean) => void;
 }
@@ -54,6 +59,8 @@ export const useStore = create<State>((set, get) => ({
   focus: 0,
   menuIndex: 0,
   projView: 'grid',
+  projTab: 'games',
+  projStack: null,
   curtain: false,
   egg: false,
   go: (screen) => set({ screen }),
@@ -75,6 +82,8 @@ export const useStore = create<State>((set, get) => ({
   setFocus: (focus) => set({ focus }),
   setMenuIndex: (menuIndex) => set({ menuIndex }),
   setProjView: (projView) => set({ projView }),
+  setProjTab: (projTab) => set({ projTab, projStack: null, focus: 0 }),
+  setProjStack: (projStack) => set({ projStack, focus: 0 }),
   setCurtain: (curtain) => set({ curtain }),
   setEgg: (egg) => set({ egg }),
 }));

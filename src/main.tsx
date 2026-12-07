@@ -5,6 +5,12 @@ import '@fontsource/fira-sans-condensed/500.css';
 import '@fontsource/fira-sans-condensed/600.css';
 import './index.css';
 import App from './App';
+import { LOGO_URL } from './lib/logo';
+
+// El logo del arranque se decodifica ya, así cuando aparece (tras la intro) se ve de una vez
+const logo = new Image();
+logo.src = LOGO_URL;
+void logo.decode?.().catch(() => undefined);
 
 // Si el servidor entrega la app en /krypto/privacy (sin barra final), ir a la página estática de la política
 if (/\/krypto\/privacy$/.test(window.location.pathname)) {
