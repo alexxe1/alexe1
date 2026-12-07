@@ -165,7 +165,12 @@ export function IntroScene({ data, onPhase }: Props) {
     () =>
       data.days.map((d) => {
         const p = towerPosition(d.week, d.weekday);
-        return { x: p.x, z: p.z, level: d.count / data.max, wob: Math.sin(d.week * 12.9898 + d.weekday * 78.233) * 0.5 + 0.5 };
+        const r = Math.sin(d.week * 12.9898 + d.weekday * 78.233) * 43758.5453;
+        const rnd = r - Math.floor(r); // pseudoaleatorio estable por día
+        // Días sin commits: altura base con un poco de variación (casi todas bajas, alguna un poco más alta),
+        // siempre por debajo de un día con 1 commit, para que el piso no quede plano
+        const base = d.count === 0 ? 0.08 + 0.5 * rnd * rnd : 0.16;
+        return { x: p.x, z: p.z, level: d.count / data.max, base };
       }),
     [data],
   );
@@ -212,7 +217,7 @@ export function IntroScene({ data, onPhase }: Props) {
       const tw = towers[i];
       const u = clamp01(t / RISE_SECONDS);
       const grow = 1 - Math.pow(1 - u, 3); // todas juntas, de abajo hacia arriba, frenando al llegar
-      const h = Math.max(0.001, (0.16 + Math.pow(tw.level, 0.72) * MAX_H) * grow);
+      const h = Math.max(0.001, (tw.base + Math.pow(tw.level, 0.72) * MAX_H) * grow);
       dummy.position.set(tw.x, 0, tw.z);
       dummy.scale.set(1, h, 1);
       dummy.updateMatrix();
